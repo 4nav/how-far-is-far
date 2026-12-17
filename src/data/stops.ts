@@ -32,7 +32,7 @@ export const stops: Stop[] = [
   },
   {
     name: "Mars",
-    image: "Planet3",
+    image: "Planet3.png",
     hue: 40,
     km: 225_000_000,
     light: "3-22 min",
@@ -40,7 +40,7 @@ export const stops: Stop[] = [
   },
   {
     name: "Jupiter",
-    image: "Planet4",
+    image: "Planet4.png",
     hue: 70,
     km: 778_000_000,
     light: "33-54 min",
@@ -48,14 +48,14 @@ export const stops: Stop[] = [
   },
   {
     name: "Saturn",
-    image: "Planet1",
+    image: "Planet1.png",
     km: 1_430_000_000,
     light: "1 h 7 min - 1 h 32 min",
     fact: "It actually floats on water!",
   },
   {
     name: "Neptune",
-    image: "Planet",
+    image: "Planet.png",
     km: 4_500_000_000,
     light: "about 4 h 10 min",
     fact: "One year lasts about 165 of ours.",
