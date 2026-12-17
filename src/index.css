@@ -11,9 +11,6 @@ body {
   width: 256px;
 }
 
-body:has(.ship.flying) {
-  background-image: url(/assets/Back2.png);
-}
 .lane {
   height: 120px;
   overflow: hidden;
@@ -31,9 +28,8 @@ body:has(.ship.flying) {
 }
 
 .rocket.in {
-  animation-duration: in 0.7s ease-out;
+  animation: in 0.7s ease-out;
 }
-
 @keyframes out {
   to {
     transform: translateX(60vw);
@@ -70,4 +66,48 @@ body:has(.ship.flying) {
   50% {
     background-position: -32px -24px;
   }
+}
+
+button[disabled] {
+  cursor: default;
+}
+
+div > button[disabled] {
+  background: #ffd84d;
+  color: #1a0636;
+}
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  padding: 8px;
+}
+
+nav button.here,
+nav.button.here[disabled] {
+  background: #ff8c42;
+  color: #1a0636;
+}
+
+.field {
+  position: relative;
+  height: 240px;
+  overflow: hidden;
+  touch-action: none;
+}
+.pilot {
+  position: absolute;
+  left: 12%;
+  width: 24px;
+  height: 16px;
+  background: url(/assets/ship-roll.png);
+  transform: translate(-50%, -50%) scale(3);
+}
+
+.rock {
+  position: absolute;
+  width: 64px;
+  transform: translate(-50%, -50%);
 }
