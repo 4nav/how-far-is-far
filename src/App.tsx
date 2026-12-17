@@ -21,6 +21,7 @@ export default function App() {
   const [speed, setSpeed] = useState<Speed>("Light");
   const [unit, setUnit] = useState<Unit>("km");
   const [target, setTarget] = useState<number | null>(null);
+  const [warp, setWarp] = useState(false);
 
   const flying = phase !== "parked";
 
@@ -49,18 +50,47 @@ export default function App() {
 
   return (
     <main>
-      <nav>
-        {stops.map((s, n) => (
+      <header className="hud">
+        <div className="bar">
+          <div
+            className="fill"
+            style={{ width: `${(i / (stops.length - 1)) * 100}%` }}
+          />
+        </div>
+        <div className="hud-row">
+          <span>
+            Stop {i + 1} of {stops.length}
+          </span>
           <button
-            key={s.name}
-            className={n === i ? "here" : ""}
+            className="warp-btn"
             disabled={flying}
-            onClick={() => jump(n)}
+            onClick={() => setWarp(!warp)}
           >
-            {s.name}
+            {warp ? "Close" : "Warp"}
           </button>
-        ))}
-      </nav>
+        </div>
+        {warp && (
+          <div className="warp-grid">
+            {stops.map((s, n) => (
+              <button
+                key={s.name}
+                className={n === i ? "here" : ""}
+                onClick={() => {
+                  setWarp(false);
+                  jump(n);
+                }}
+              >
+                <img
+                  src={`/assets/${s.image}`}
+                  alt=""
+                  style={{ filter: `hue-rotate(${s.hue ?? 0}deg)` }}
+                />
+                {s.name}
+              </button>
+            ))}
+          </div>
+        )}
+      </header>
       <h1>{stop.name}</h1>
       <img
         className="planet"

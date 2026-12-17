@@ -39,7 +39,7 @@ export default function Dodge({ onDone }: { onDone: () => void }) {
       list = list.filter((r) => {
         const hit = Math.abs(r.x - 12) < 6 && Math.abs(r.y - ship) < 18;
         if (hit) h++;
-        return !hit && r.x > -1;
+        return !hit && r.x > -10;
       });
 
       setRocks(list);
@@ -50,7 +50,7 @@ export default function Dodge({ onDone }: { onDone: () => void }) {
     return () => {
       clearInterval(timer);
       window.removeEventListener("keydown", move);
-      window.removeEventListener("pointerdown", touch);
+      window.removeEventListener("pointermove", touch);
     };
   }, []);
 
