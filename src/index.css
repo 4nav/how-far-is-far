@@ -10,3 +10,64 @@ body {
 .planet {
   width: 256px;
 }
+
+body:has(.ship.flying) {
+  background-image: url(/assets/Back2.png);
+}
+.lane {
+  height: 120px;
+  overflow: hidden;
+}
+.lane.back {
+  scale: -1 1;
+}
+.rocket {
+  height: 120px;
+  display: grid;
+  place-items: center;
+}
+.rocket.out {
+  animation: out 0.7s ease-in forwards;
+}
+
+.rocket.in {
+  animation-duration: in 0.7s ease-out;
+}
+
+@keyframes out {
+  to {
+    transform: translateX(60vw);
+  }
+}
+@keyframes in {
+  from {
+    transform: translateX(-60vw);
+  }
+}
+
+.ship {
+  transform: scale(5);
+}
+.ship.flying {
+  width: 24px;
+  height: 16px;
+  background: url(/assets/ship-roll.png);
+  animation: roll 0.8s steps(8) infinite;
+}
+.ship.parked {
+  width: 16px;
+  height: 24px;
+  background: url(/assets/ship.png) -32px 0;
+  animation: hover 0.3s steps(1) infinite;
+}
+
+@keyframes roll {
+  to {
+    background-position: -192px 0;
+  }
+}
+@keyframes hover {
+  50% {
+    background-position: -32px -24px;
+  }
+}
