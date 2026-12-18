@@ -30,7 +30,7 @@ export default function Dodge({ km, canSkip, onDone }: Props) {
     let rocks: Rock[] = [];
 
     const key = (e: KeyboardEvent) => {
-      if (e.key !== "ArrowUp" && e.key !== "ArrowDone") return;
+      if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
 
       e.preventDefault();
       ship.current = clamp(ship.current + (e.key === "ArrowUp" ? -8 : 8));
@@ -40,9 +40,9 @@ export default function Dodge({ km, canSkip, onDone }: Props) {
 
     const timer = setInterval(() => {
       t++;
-      rocks = rocks.filter((r) => ({ ...r, x: r.x - 2 }));
+      rocks = rocks.map((r) => ({ ...r, x: r.x - 2 }));
 
-      if (t % gap === 0 && t < length - 50) {
+      if (t % gap === 0 && t < len - 50) {
         rocks.push({ id: t, x: 100, y: 10 + Math.random() * 80 });
       }
 
@@ -53,9 +53,9 @@ export default function Dodge({ km, canSkip, onDone }: Props) {
         return !hit && r.x > -10;
       });
 
-      setView({ y: ship.current, rocks, hull, done: t / length });
+      setView({ y: ship.current, rocks, hull, done: t / len });
 
-      if (hull <= 0 || t >= length) {
+      if (hull <= 0 || t >= len) {
         clearInterval(timer);
         onDone(hull > 0);
       }

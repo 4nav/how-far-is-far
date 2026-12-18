@@ -123,7 +123,6 @@ export default function App() {
         </div>
       )}
       <p role="status">{note}</p>
-      <p role="status">{note}</p>
       <div>
         {(Object.keys(speeds) as Speed[]).map((s) => (
           <button key={s} onClick={() => setSpeed(s)} disabled={s === speed}>
