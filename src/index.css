@@ -3,7 +3,7 @@ body {
   background: url(/assets/Back.png) 0 0 / 720px;
   image-rendering: pixelated;
   color: white;
-  font-family: monospace;
+  font-family: "Pixelify Sans", monospace;
   text-align: center;
 }
 
@@ -77,14 +77,6 @@ div > button[disabled] {
   color: #1a0636;
 }
 
-nav {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 4px;
-  padding: 8px;
-}
-
 .hud {
   max-width: 560px;
   margin: 0 auto;
@@ -121,13 +113,6 @@ nav {
 
 .hud button:disabled {
   opacity: 0.4;
-}
-
-.warp-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-  margin-top: 8px;
 }
 
 .warp-grid button {
@@ -173,4 +158,142 @@ nav {
   border: 2px solid #5ce1ff;
   padding: 6px 12px;
   cursor: pointer;
+}
+
+button {
+  font: inherit;
+}
+
+main {
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.panel {
+  margin: 8px 12px;
+  padding: 14px 12px;
+  background: #1a0636;
+  border: 2px solid #5ce1ff;
+  display: grid;
+  gap: 12px;
+}
+
+.readouts small,
+.readouts strong {
+  display: block;
+}
+
+.readouts small,
+.note,
+.card small {
+  color: #9fd8e8;
+}
+
+.readouts strong {
+  margin-top: 2px;
+  font-size: clamp(20px, 5vw, 28px);
+  font-weight: 600;
+  color: #ffd84d;
+}
+
+.seg {
+  display: flex;
+  justify-content: center;
+}
+
+.seg button {
+  color: white;
+  background: transparent;
+  border: 2px solid #5ce1ff;
+  margin-left: -2px;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+
+.seg button[aria-pressed="true"] {
+  position: relative;
+  color: #1a0636;
+  background: #ffd84d;
+  border-color: #ffd84d;
+}
+
+.fact,
+.note {
+  margin: 0;
+}
+
+.note {
+  font-size: 13px;
+}
+
+.rail {
+  display: flex;
+  gap: 8px;
+  padding: 8px 16px 24px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+}
+
+.rail::before,
+.rail::after {
+  content: "";
+  margin: auto;
+}
+
+.card {
+  position: relative;
+  flex: 0 0 96px;
+  scroll-snap-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 4px 8px;
+  color: white;
+  background: #1a0636;
+  border: 2px solid #3a1f6e;
+  opacity: 0.55;
+  cursor: pointer;
+}
+
+.card-seen {
+  opacity: 1;
+  border-color: #5ce1ff;
+}
+
+.card-here {
+  opacity: 1;
+  background: #3a1f6e;
+  border-color: #ff8c42;
+}
+
+.card:disabled {
+  cursor: default;
+}
+
+.card img {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+}
+
+.card b {
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.card small {
+  font-size: 12px;
+}
+
+.stamp {
+  position: absolute;
+  top: 2px;
+  right: 6px;
+  color: #ffd84d;
+}
+
+:focus-visible {
+  outline: 2px solid #ffd84d;
+  outline-offset: 2px;
 }

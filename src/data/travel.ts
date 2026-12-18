@@ -37,3 +37,11 @@ export function distance(km: number, unit: Unit) {
 
   return `${short.format(n)} ${unit}`;
 }
+
+export const unitNote: Record<Unit, string> = {
+  km: "",
+  Smoots:
+    "1 Smoot = 5 ft 7 in, Oliver Smoot's height. He was used to measure a bridge.",
+  Earths: "1 Earth = Earth's width, approximately 12,742 km.",
+  Bridges: "1 Bridge = 620 m, the bridge Smoot measured.",
+};
