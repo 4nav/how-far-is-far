@@ -8,8 +8,8 @@ import {
   distance,
   type Unit,
 } from "./data/travel";
-
 import Dodge from "./components/Dodge";
+import { useSaved } from "./hooks";
 
 export default function App() {
   const [i, setI] = useState(0);
@@ -22,16 +22,21 @@ export default function App() {
   const [unit, setUnit] = useState<Unit>("km");
   const [target, setTarget] = useState<number | null>(null);
   const [warp, setWarp] = useState(false);
+  const [visited, setVisited] = useSaved<string[]>("hfif-visited", ["Earth"]);
+  const [note, setNote] = useState("");
+  const dest = target ?? (i + step + stops.length) % stops.length;
 
   const flying = phase !== "parked";
 
   function go(s: number) {
+    setNote("");
     setStep(s);
     setPhase("out");
   }
 
   function jump(n: number) {
     if (n === i) return;
+    setNote("");
     setStep(n > i ? 1 : -1);
     setTarget(n);
     setPhase("out");
@@ -42,8 +47,14 @@ export default function App() {
     else setPhase("parked");
   }
 
-  function arrive() {
-    setI(target ?? (i + step + stops.length) % stops.length);
+  function arrive(ok: boolean) {
+    if (ok) {
+      const name = stops[dest].name;
+      setI(dest);
+      if (!visited.includes(name)) setVisited([...visited, name]);
+    } else {
+      setNote(`Hull breached. Towed back to ${stop.name}`);
+    }
     setTarget(null);
     setPhase("in");
   }
@@ -59,7 +70,7 @@ export default function App() {
         </div>
         <div className="hud-row">
           <span>
-            Stop {i + 1} of {stops.length}
+            Stop {i + 1} of {stops.length}, {visited.length} visited
           </span>
           <button
             className="warp-btn"
@@ -99,7 +110,11 @@ export default function App() {
         style={{ filter: `hue-rotate(${stop.hue ?? 0}deg)` }}
       ></img>
       {phase === "game" ? (
-        <Dodge onDone={arrive} />
+        <Dodge
+          km={Math.abs(stops[dest].km - stop.km)}
+          canSkip={visited.includes(stops[dest].name)}
+          onDone={arrive}
+        />
       ) : (
         <div className={step < 0 ? "lane back" : "lane"}>
           <div className={`rocket ${phase}`} onAnimationEnd={landed}>
@@ -107,6 +122,8 @@ export default function App() {
           </div>
         </div>
       )}
+      <p role="status">{note}</p>
+      <p role="status">{note}</p>
       <div>
         {(Object.keys(speeds) as Speed[]).map((s) => (
           <button key={s} onClick={() => setSpeed(s)} disabled={s === speed}>
@@ -134,10 +151,10 @@ export default function App() {
         </small>
       </p>
       <p>{stop.fact}</p>
-      <button disabled={flying} onClick={() => go(-1)}>
+      <button disabled={flying || i === 0} onClick={() => go(-1)}>
         Prev
       </button>
-      <button disabled={flying} onClick={() => go(1)}>
+      <button disabled={flying || i === stops.length - 1} onClick={() => go(1)}>
         Next
       </button>{" "}
     </main>
