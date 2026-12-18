@@ -1,5 +1,5 @@
 import { stops } from "./data/stops";
-import { useState, useEffect } from "react";
+import { useState, useEffect, type CSSProperties } from "react";
 import {
   speeds,
   travelTime,
@@ -60,7 +60,7 @@ export default function App() {
   }
 
   useEffect(() => {
-    document.querySelector(".card.here")?.scrollIntoView({
+    document.querySelector(".node.here")?.scrollIntoView({
       inline: "center",
       block: "nearest",
       behavior: "smooth",
@@ -84,146 +84,111 @@ export default function App() {
     speed === "Light" || stop.km === 0
       ? stop.light
       : travelTime(stop.km, speeds[speed]);
+
   return (
     <main>
-      <header className="hud">
-        <div className="bar">
-          <div
-            className="fill"
-            style={{ width: `${(i / (stops.length - 1)) * 100}%` }}
-          />
-        </div>
-        <div className="hud-row">
-          <span>
-            Stop {i + 1} of {stops.length}, {visited.length} visited
-          </span>
-        </div>
+      <header className="top">
+        <h1>{stop.name}</h1>
+        <p className="count">
+          {i + 1}/{stops.length} · {visited.length} visited
+        </p>
       </header>
-      <h1>{stop.name}</h1>
-      <img
-        className="planet"
-        src={`/assets/${stop.image}`}
-        alt={stop.name}
-        style={{ filter: `hue-rotate(${stop.hue ?? 0}deg)` }}
-      ></img>
-      {phase === "game" ? (
-        <Dodge
-          km={Math.abs(stops[dest].km - stop.km)}
-          canSkip={visited.includes(stops[dest].name)}
-          image={stops[dest].image}
-          hue={stops[dest].hue}
-          density={stops[dest].density}
-          speed={speed}
-          onDone={arrive}
-        />
-      ) : (
-        <div className={step < 0 ? "lane back" : "lane"}>
-          <div className={`rocket ${phase}`} onAnimationEnd={landed}>
-            <div className={`ship ${flying ? "flying" : "parked"}`} />
-          </div>
-        </div>
-      )}
-      <p role="status">{note}</p>
-      <section className="panel" aria-label={`${stop.name} details`}>
-        <div className="readouts">
-          <div>
-            <small>{speed} takes</small>
-            <strong>{time}</strong>
-          </div>
-          <div>
-            <small>From Earth</small>
-            <strong>{distance(stop.km, unit)}</strong>
-          </div>
+
+      <section className="stage">
+        <div className="read left">
+          <small>{speed} takes</small>
+          <strong>{time}</strong>
         </div>
 
-        <div className="seg" role="group" aria-label="Speed">
-          {(Object.keys(speeds) as Speed[]).map((s) => (
-            <button
-              key={s}
-              aria-pressed={s === speed}
-              onClick={() => setSpeed(s)}
-            >
-              {s}
-            </button>
-          ))}
+        <div className="center">
+          <img
+            className="planet"
+            src={`/assets/${stop.image}`}
+            alt={stop.name}
+            style={{ filter: `hue-rotate(${stop.hue ?? 0}deg)` }}
+          />
+
+          {phase === "game" ? (
+            <Dodge
+              km={Math.abs(stops[dest].km - stop.km)}
+              canSkip={visited.includes(stops[dest].name)}
+              image={stops[dest].image}
+              hue={stops[dest].hue}
+              density={stops[dest].density}
+              speed={speed}
+              onDone={arrive}
+            />
+          ) : (
+            <div className={step < 0 ? "lane back" : "lane"}>
+              <div className={`rocket ${phase}`} onAnimationEnd={landed}>
+                <div className={`ship ${flying ? "flying" : "parked"}`} />
+              </div>
+            </div>
+          )}
         </div>
 
-        <div className="seg" role="group" aria-label="Unit">
-          {(Object.keys(units) as Unit[]).map((u) => (
-            <button
-              key={u}
-              aria-pressed={u === unit}
-              onClick={() => setUnit(u)}
-            >
-              {u}
-            </button>
-          ))}
+        <div className="read right">
+          <small>From Earth</small>
+          <strong>{distance(stop.km, unit)}</strong>
         </div>
-
-        <p className="fact">{stop.fact}</p>
-        {unitNote[unit] && <p className="note">{unitNote[unit]}</p>}
       </section>
-      <nav className="rail" aria-label="Destinations">
-        {stops.map((s, n) => {
-          const seen = visited.includes(s.name);
 
-          return (
-            <button
-              key={s.name}
-              className={`card${n === i ? " here" : ""}${seen ? " seen" : ""}`}
-              disabled={flying}
-              aria-current={n === i ? "true" : undefined}
-              onClick={() => jump(n)}
-            >
-              {seen && (
-                <span className="stamp" aria-label="visited">
-                  ✓
-                </span>
-              )}
-              <img
-                src={`/assets/${s.image}`}
-                alt=""
-                style={{ filter: `hue-rotate(${s.hue ?? 0}deg)` }}
-              />
-              <b>{s.name}</b>
-              <small>{distance(s.km, unit)}</small>
-            </button>
-          );
-        })}
+      <section className="info">
+        <p className={note ? "line warn" : "line"} role="status">
+          {note || stop.fact}
+        </p>
+        {unitNote[unit] && <p className="note">{unitNote[unit]}</p>}
+
+        <div className="controls">
+          <div className="tabs" role="group" aria-label="Speed">
+            {(Object.keys(speeds) as Speed[]).map((s) => (
+              <button
+                key={s}
+                aria-pressed={s === speed}
+                onClick={() => setSpeed(s)}
+              >
+                {s}
+              </button>
+            ))}
+          </div>
+
+          <div className="tabs" role="group" aria-label="Unit">
+            {(Object.keys(units) as Unit[]).map((u) => (
+              <button
+                key={u}
+                aria-pressed={u === unit}
+                onClick={() => setUnit(u)}
+              >
+                {u}
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <nav
+        className="route"
+        aria-label="Destinations"
+        style={{ "--p": i / (stops.length - 1) } as CSSProperties}
+      >
+        <div className="track" />
+        {stops.map((s, n) => (
+          <button
+            key={s.name}
+            className={`node${n === i ? " here" : ""}${
+              visited.includes(s.name) ? " seen" : ""
+            }`}
+            style={{ "--h": s.hue ?? 0 } as CSSProperties}
+            disabled={flying}
+            aria-label={s.name}
+            aria-current={n === i ? "true" : undefined}
+            title={`${s.name}, ${distance(s.km, unit)}`}
+            onClick={() => jump(n)}
+          >
+            <img src={`/assets/${s.image}`} alt="" />
+          </button>
+        ))}
       </nav>
-      <div>
-        {(Object.keys(speeds) as Speed[]).map((s) => (
-          <button key={s} onClick={() => setSpeed(s)} disabled={s === speed}>
-            {s}
-          </button>
-        ))}
-      </div>
-      <p>
-        {speed} takes:{" "}
-        {speed === "Light" || stop.km === 0
-          ? stop.light
-          : travelTime(stop.km, speeds[speed])}
-      </p>
-      <div>
-        {(Object.keys(units) as Unit[]).map((u) => (
-          <button key={u} onClick={() => setUnit(u)} disabled={u === unit}>
-            {u}
-          </button>
-        ))}
-      </div>
-      <p>Distance: {distance(stop.km, unit)}</p>
-      <p>
-        <small>
-          1 Smoot = Oliver Smoot, 5 ft 7 in, once used to measure a bridge.
-        </small>
-      </p>
-      <p>{stop.fact}</p>
-      <button disabled={flying || i === 0} onClick={() => go(-1)}>
-        Prev
-      </button>
-      <button disabled={flying || i === stops.length - 1} onClick={() => go(1)}>
-        Next
-      </button>{" "}
     </main>
   );
 }
