@@ -1,105 +1,310 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 
-type Rock = { id: number; x: number; y: number };
+type Rock = { x: number; y: number; big: boolean; ph: number };
 type Props = {
   km: number;
   canSkip: boolean;
   onDone: (ok: boolean) => void;
 };
+type Spark = {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  life: number;
+  mx: number;
+  sz: number;
+};
 
-const clamp = (n: number) => Math.min(90, Math.max(10, n));
+const FIRE = ["#fff3a0", "#ffd84d", "#ff8c42", "#d9372a", "#4a1f3a"];
+const load = (src: string) => Object.assign(new Image(), { src });
+const ok = (i: HTMLImageElement) => i.complete && i.naturalWidth > 0;
+const rand = (a: number, b: number) => a + Math.random() * (b - a);
 
 export default function Dodge({ km, canSkip, onDone }: Props) {
-  const field = useRef<HTMLDivElement>(null);
-  const ship = useRef(50);
-  const [view, setView] = useState({
-    y: 50,
-    rocks: [] as Rock[],
-    hull: 3,
-    done: 0,
-  });
-
-  const far = Math.log10(Math.max(km, 10));
-  const len = Math.round(150 + 15 * far);
-
-  const gap = Math.max(8, Math.round(24 - far * 1.2));
-
+  const cv = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
-    let t = 0;
-    let hull = 3;
-    let rocks: Rock[] = [];
+    const c = cv.current!;
+    const ctx = c.getContext("2d")!;
+    const rock = load("/assets/Asteroid.png");
+    const ship = load("/assets/ship-roll.png");
+    const bg = load("/assets/Back.png");
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    const key = (e: KeyboardEvent) => {
-      if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
+    const S = innerWidth < 700 ? 2 : 3;
+    let W = 0;
+    let H = 0;
 
-      e.preventDefault();
-      ship.current = clamp(ship.current + (e.key === "ArrowUp" ? -8 : 8));
+    const resize = () => {
+      W = Math.ceil(innerWidth / S);
+      H = Math.ceil(innerHeight / S);
+      c.width = W;
+      c.height = H;
+      ctx.imageSmoothingEnabled = false;
     };
 
-    window.addEventListener("keydown", key);
+    resize();
 
-    const timer = setInterval(() => {
-      t++;
-      rocks = rocks.map((r) => ({ ...r, x: r.x - 2 }));
+    const far = Math.log10(Math.max(km, 10));
+    const duration = (150 + 15 * far) * 0.04;
+    const gap = Math.max(8, Math.round(24 - far * 1.2)) * 0.04;
+    const stars = Array.from({ length: 90 }, (_, n) => ({
+      x: rand(0, W),
+      y: rand(0, H),
+      d: n % 3,
+    }));
+    const sx = () => Math.round(W * 0.14);
 
-      if (t % gap === 0 && t < len - 50) {
-        rocks.push({ id: t, x: 100, y: 10 + Math.random() * 80 });
+    let t = 0;
+    let spawn = 0.8;
+    let hull = 3;
+    let py = H / 2;
+    let aim = 0.5;
+    let bgx = 0;
+    let shake = 0;
+    let flash = 0;
+    let inv = 0;
+    let dead = 0;
+    let over = false;
+    let rocks: Rock[] = [];
+    let sparks: Spark[] = [];
+
+    const burst = (x: number, y: number, n: number) => {
+      for (let k = 0; k < n; k++) {
+        const a = rand(0, 6.28);
+        const v = rand(40, 160);
+        const life = rand(0.4, 0.9);
+        sparks.push({
+          x,
+          y,
+          vx: Math.cos(a) * v,
+          vy: Math.sin(a) * v,
+          life,
+          mx: life,
+          sz: rand(2, 4),
+        });
+      }
+    };
+
+    const finish = (win: boolean) => {
+      if (over) return;
+      over = true;
+      onDone(win);
+    };
+
+    const key = (e: KeyboardEvent) => {
+      const up = e.key === "ArrowUp" || e.key === "w";
+      const down = e.key === "ArrowDown" || e.key === "s";
+
+      if (!up && !down) return;
+
+      e.preventDefault();
+      aim = Math.min(0.92, Math.max(0.08, aim + (up ? -0.1 : 0.1)));
+    };
+
+    const point = (e: PointerEvent) => {
+      aim = Math.min(0.92, Math.max(0.08, e.clientY / innerHeight));
+    };
+
+    addEventListener("keydown", key);
+    addEventListener("pointermove", point);
+    addEventListener("pointerdown", point);
+    addEventListener("resize", resize);
+
+    let last = performance.now();
+    let raf = 0;
+
+    const frame = (now: number) => {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+
+      if (!dead) t += dt;
+
+      shake = Math.max(0, shake - dt);
+      flash = Math.max(0, flash - dt);
+      inv = Math.max(0, inv - dt);
+      bgx = (bgx + 14 * dt) % 180;
+      py += (aim * H - py) * Math.min(1, dt * 12);
+
+      if (!dead) {
+        spawn -= dt;
+
+        if (spawn <= 0 && t < duration - 1.2) {
+          rocks.push({
+            x: W + 30,
+            y: rand(14, H - 14),
+            big: Math.random() < 0.5,
+            ph: rand(0, 6),
+          });
+          spawn += gap;
+        }
+
+        for (let k = 0; k < 2; k++) {
+          sparks.push({
+            x: sx() - 11,
+            y: py + rand(-2, 2),
+            vx: -rand(70, 150),
+            vy: rand(-10, 10),
+            life: 0.3,
+            mx: 0.3,
+            sz: 2,
+          });
+        }
       }
 
       rocks = rocks.filter((r) => {
-        const hit = Math.abs(r.x - 12) < 6 && Math.abs(r.y - ship.current) < 18;
+        r.x -= W * 0.5 * dt;
+        const rr = r.big ? 17 : 9;
 
-        if (hit) hull--;
-        return !hit && r.x > -10;
+        if (!dead && inv <= 0 && Math.hypot(r.x - sx(), r.y - py) < rr + 7) {
+          hull--;
+          burst(r.x, r.y, 26);
+          shake = 0.35;
+          flash = 0.5;
+          inv = 1.2;
+
+          if (hull <= 0) {
+            dead = 0.9;
+            burst(sx(), py, 70);
+          }
+
+          return false;
+        }
+
+        return r.x > -30;
       });
 
-      setView({ y: ship.current, rocks, hull, done: t / len });
+      sparks = sparks.filter((p) => {
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.life -= dt;
+        return p.life > 0;
+      });
 
-      if (hull <= 0 || t >= len) {
-        clearInterval(timer);
-        onDone(hull > 0);
+      if (dead) {
+        dead -= dt;
+        if (dead <= 0) finish(false);
+        dead = Math.max(dead, 0.001);
+      } else if (t >= duration) {
+        finish(true);
       }
-    }, 40);
+
+      ctx.globalCompositeOperation = "source-over";
+      ctx.fillStyle = "#0e0b1a";
+      ctx.fillRect(0, 0, W, H);
+      ctx.save();
+
+      if (shake > 0 && !calm) {
+        ctx.translate(
+          Math.round(rand(-1, 1) * shake * 12),
+          Math.round(rand(-1, 1) * shake * 12),
+        );
+      }
+
+      if (ok(bg)) {
+        for (let x = -Math.round(bgx); x < W; x += 180) {
+          for (let y = 0; y < H; y += 120) {
+            ctx.drawImage(bg, x, y);
+          }
+        }
+      }
+
+      for (const s of stars) {
+        s.x -= (40 + s.d * 90) * dt;
+        if (s.x < -6) s.x += W + 12;
+
+        ctx.fillStyle = s.d === 2 ? "#ffffff" : "#5ce1ff";
+        ctx.fillRect(Math.round(s.x), Math.round(s.y), 1 + s.d * 2, 1);
+      }
+
+      if (ok(rock)) {
+        for (const r of rocks) {
+          const w = r.big ? 48 : 24;
+          const h = r.big ? 40 : 20;
+          const bob = Math.round(Math.sin(t * 2 + r.ph) * 2);
+
+          ctx.drawImage(
+            rock,
+            9,
+            15,
+            48,
+            40,
+            Math.round(r.x - w / 2),
+            Math.round(r.y - h / 2) + bob,
+            w,
+            h,
+          );
+        }
+      }
+
+      if (ok(ship) && !dead && (inv <= 0 || Math.floor(t * 14) % 2 === 0)) {
+        ctx.drawImage(
+          ship,
+          (Math.floor(t * 10) % 8) * 24,
+          0,
+          24,
+          16,
+          sx() - 12,
+          Math.round(py) - 8,
+          24,
+          16,
+        );
+      }
+
+      ctx.globalCompositeOperation = "lighter";
+
+      for (const p of sparks) {
+        const age = 1 - p.life / p.mx;
+        ctx.fillStyle = FIRE[Math.min(4, Math.floor(age * 5))];
+        const z = Math.max(1, Math.round(p.sz * (1 - age)));
+        ctx.fillRect(Math.round(p.x), Math.round(p.y), z, z);
+      }
+
+      ctx.globalCompositeOperation = "source-over";
+      ctx.restore();
+
+      if (flash > 0) {
+        ctx.fillStyle = `rgba(217,55,42,${flash * 0.6})`;
+        ctx.fillRect(0, 0, W, H);
+      }
+
+      const p = Math.min(1, t / duration);
+      ctx.fillStyle = "#1a0636";
+      ctx.fillRect(8, 6, W - 16, 6);
+      ctx.fillStyle = "#ff8c42";
+      ctx.fillRect(9, 7, Math.round((W - 18) * p), 4);
+      ctx.strokeStyle = "#5ce1ff";
+      ctx.strokeRect(8.5, 6.5, W - 17, 5);
+
+      for (let k = 0; k < 3; k++) {
+        ctx.fillStyle = k < hull ? "#ff8c42" : "#3a1f6e";
+        ctx.fillRect(8 + k * 12, 18, 10, 5);
+      }
+
+      raf = requestAnimationFrame(frame);
+    };
+
+    raf = requestAnimationFrame(frame);
 
     return () => {
-      clearInterval(timer);
-      window.removeEventListener("keydown", key);
+      cancelAnimationFrame(raf);
+      removeEventListener("keydown", key);
+      removeEventListener("pointermove", point);
+      removeEventListener("pointerdown", point);
+      removeEventListener("resize", resize);
     };
   }, []);
 
-  function point(e: React.PointerEvent) {
-    const box = field.current!.getBoundingClientRect();
-    ship.current = clamp(((e.clientY - box.top) / box?.height) * 100);
-  }
-
   return (
-    <div>
-      <p>
-        Hull {"■".repeat(Math.max(view.hull, 0))}
-        {"□".repeat(3 - Math.max(view.hull, 0))} · {Math.round(view.done * 100)}
-        % there
-      </p>
-
-      <div
-        className="field"
-        ref={field}
-        onPointerDown={point}
-        onPointerMove={point}
-      >
-        <div className="pilot" style={{ top: `${view.y}%` }} />
-        {view.rocks.map((r) => (
-          <img
-            key={r.id}
-            className="rock"
-            src="/assets/Asteroid.png"
-            alt=""
-            style={{ left: `${r.x}%`, top: `${r.y}%` }}
-          />
-        ))}
-      </div>
-
+    <div className="game">
+      <canvas
+        ref={cv}
+        aria-label="Asteroid field: move the ship up and down with the arrow keys or by dragging"
+      />
       {canSkip && (
-        <button onClick={() => onDone(true)}>Autopilot (been here)</button>
+        <button className="skip" onClick={() => onDone(true)}>
+          Autopilot (been here)
+        </button>
       )}
     </div>
   );

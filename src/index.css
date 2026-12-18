@@ -148,23 +148,29 @@ nav {
   border-color: #ff8c42;
 }
 
-.field {
-  position: relative;
-  height: 240px;
-  overflow: hidden;
-  touch-action: none;
-}
-.pilot {
-  position: absolute;
-  left: 12%;
-  width: 24px;
-  height: 16px;
-  background: url(/assets/ship-roll.png);
-  transform: translate(-50%, -50%) scale(3);
+.game {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: #0e0b1a;
 }
 
-.rock {
+.game canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  touch-action: none;
+}
+
+.game .skip {
   position: absolute;
-  width: 64px;
-  transform: translate(-50%, -50%);
+  right: 16px;
+  bottom: 16px;
+  font: inherit;
+  color: white;
+  background: #1a0636;
+  border: 2px solid #5c31ff;
+  padding: 6px 12px;
+  cursor: pointer;
 }
