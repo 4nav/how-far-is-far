@@ -11,11 +11,12 @@ import {
 } from "./data/travel";
 import Dodge from "./components/Dodge";
 import { useSaved } from "./hooks";
+import PaleDot from "./components/PaleDot";
 
 export default function App() {
   const [i, setI] = useState(0);
   const stop = stops[i];
-  const [phase, setPhase] = useState<"parked" | "out" | "game" | "in">(
+  const [phase, setPhase] = useState<"parked" | "out" | "pale" | "game" | "in">(
     "parked",
   );
   const [step, setStep] = useState(1);
@@ -24,6 +25,7 @@ export default function App() {
   const [target, setTarget] = useState<number | null>(null);
   const [visited, setVisited] = useSaved<string[]>("hfif-visited", ["Earth"]);
   const [note, setNote] = useState("");
+  const [pale, setPale] = useSaved("hfif-pale", false);
   const dest = target ?? (i + step + stops.length) % stops.length;
 
   const flying = phase !== "parked";
@@ -43,7 +45,7 @@ export default function App() {
   }
 
   function landed() {
-    if (phase === "out") setPhase("game");
+    if (phase === "out") setPhase(i === 0 && !pale ? "pale" : "game");
     else setPhase("parked");
   }
 
@@ -108,7 +110,16 @@ export default function App() {
             style={{ filter: `hue-rotate(${stop.hue ?? 0}deg)` }}
           />
 
-          {phase === "game" ? (
+          {phase === "pale" ? (
+            <PaleDot
+              image={stop.image}
+              hue={stop.hue}
+              onDone={() => {
+                setPale(true);
+                setPhase("game");
+              }}
+            />
+          ) : phase === "game" ? (
             <Dodge
               km={Math.abs(stops[dest].km - stop.km)}
               canSkip={visited.includes(stops[dest].name)}
