@@ -113,6 +113,10 @@ export default function App() {
         <Dodge
           km={Math.abs(stops[dest].km - stop.km)}
           canSkip={visited.includes(stops[dest].name)}
+          image={stops[dest].image}
+          hue={stops[dest].hue}
+          density={stops[dest].density}
+          speed={speed}
           onDone={arrive}
         />
       ) : (

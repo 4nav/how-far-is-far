@@ -6,6 +6,7 @@ export type Stop = {
   light: string;
   fact: string;
   source?: string;
+  density?: number;
 };
 
 export const stops: Stop[] = [
@@ -37,6 +38,13 @@ export const stops: Stop[] = [
     km: 225_000_000,
     light: "3-22 min",
     fact: "Girls go to Mars, to get candy bars.",
+  },
+  {
+    name: "Asteroid Belt",
+    image: "Asteroid.png",
+    km: 404_000_000,
+    light: "about 22 min",
+    fact: "It's mostly empty space: Han Solo lied.",
   },
   {
     name: "Jupiter",

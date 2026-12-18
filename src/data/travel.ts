@@ -1,5 +1,11 @@
 export const speeds = { Light: 0, Voyager: 61_000, Jet: 900, Walking: 5 };
 export type Speed = keyof typeof speeds;
+export const pace: Record<Speed, { rocks: number; time: number }> = {
+  Light: { rocks: 1.5, time: 0.6 },
+  Voyager: { rocks: 1.2, time: 0.85 },
+  Jet: { rocks: 1, time: 1 },
+  Walking: { rocks: 0.65, time: 1.4 },
+};
 
 export function travelTime(km: number, kmh: number) {
   const hours = km / kmh;

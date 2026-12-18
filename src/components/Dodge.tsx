@@ -1,9 +1,14 @@
 import { useEffect, useRef } from "react";
+import { pace, type Speed } from "../data/travel";
 
 type Rock = { x: number; y: number; big: boolean; ph: number };
 type Props = {
   km: number;
   canSkip: boolean;
+  image: string;
+  hue?: number;
+  density?: number;
+  speed: Speed;
   onDone: (ok: boolean) => void;
 };
 type Spark = {
@@ -21,12 +26,22 @@ const load = (src: string) => Object.assign(new Image(), { src });
 const ok = (i: HTMLImageElement) => i.complete && i.naturalWidth > 0;
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
 
-export default function Dodge({ km, canSkip, onDone }: Props) {
+export default function Dodge({
+  km,
+  canSkip,
+  image,
+  hue = 0,
+  density = 1,
+  speed,
+  onDone,
+}: Props) {
   const cv = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const c = cv.current!;
     const ctx = c.getContext("2d")!;
     const rock = load("/assets/Asteroid.png");
+    const planet = load(`/assets/${image}`);
+    const pc = pace[speed];
     const ship = load("/assets/ship-roll.png");
     const bg = load("/assets/Back.png");
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -46,8 +61,11 @@ export default function Dodge({ km, canSkip, onDone }: Props) {
     resize();
 
     const far = Math.log10(Math.max(km, 10));
-    const duration = (150 + 15 * far) * 0.04;
-    const gap = Math.max(8, Math.round(24 - far * 1.2)) * 0.04;
+    const duration = (150 + 15 * far) * 0.04 * pc.time;
+    const gap =
+      (Math.max(8, Math.round(24 - far * 1.2)) * 0.04) /
+      Math.sqrt(pc.rocks) /
+      density;
     const stars = Array.from({ length: 90 }, (_, n) => ({
       x: rand(0, W),
       y: rand(0, H),
@@ -153,7 +171,7 @@ export default function Dodge({ km, canSkip, onDone }: Props) {
       }
 
       rocks = rocks.filter((r) => {
-        r.x -= W * 0.5 * dt;
+        r.x -= W * 0.5 * dt * pc.rocks;
         const rr = r.big ? 17 : 9;
 
         if (!dead && inv <= 0 && Math.hypot(r.x - sx(), r.y - py) < rr + 7) {
@@ -210,11 +228,22 @@ export default function Dodge({ km, canSkip, onDone }: Props) {
       }
 
       for (const s of stars) {
-        s.x -= (40 + s.d * 90) * dt;
-        if (s.x < -6) s.x += W + 12;
+        const streak = Math.max(1, pc.rocks ** 2);
+        s.x -= (40 + s.d * 90) * streak * dt;
+        if (s.x < -16) s.x += W + 32;
 
         ctx.fillStyle = s.d === 2 ? "#ffffff" : "#5ce1ff";
         ctx.fillRect(Math.round(s.x), Math.round(s.y), 1 + s.d * 2, 1);
+      }
+
+      const k = Math.min(1, (t - (duration - 3)) / 3);
+      if (k > 0 && ok(planet)) {
+        const w = planet.naturalWidth * 3;
+        const h = planet.naturalHeight * 3;
+        const x = Math.round(W - w * 0.6 * (1 - (1 - k) ** 2));
+        ctx.filter = hue ? `hue-rotate(${hue}deg)` : "none";
+        ctx.drawImage(planet, x, Math.round(H / 2 - h / 2), w, h);
+        ctx.filter = "none";
       }
 
       if (ok(rock)) {
