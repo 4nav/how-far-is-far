@@ -12,6 +12,7 @@ import {
 import Dodge from "./components/Dodge";
 import { useSaved } from "./hooks";
 import PaleDot from "./components/PaleDot";
+import Map from "./components/Map.tsx";
 
 export default function App() {
   const [i, setI] = useState(0);
@@ -26,6 +27,7 @@ export default function App() {
   const [visited, setVisited] = useSaved<string[]>("hfif-visited", ["Earth"]);
   const [note, setNote] = useState("");
   const [pale, setPale] = useSaved("hfif-pale", false);
+  const [map, setMap] = useState(false);
   const dest = target ?? (i + step + stops.length) % stops.length;
 
   const flying = phase !== "parked";
@@ -94,7 +96,24 @@ export default function App() {
         <p className="count">
           {i + 1}/{stops.length} · {visited.length} visited
         </p>
+        <button
+          className="mapbtn"
+          disabled={flying}
+          onClick={() => setMap(true)}
+        >
+          Scale
+        </button>
       </header>
+
+      {map && (
+        <Map
+          unit={unit}
+          speed={speed}
+          current={i}
+          visited={visited}
+          onClose={() => setMap(false)}
+        />
+      )}
 
       <section className="stage">
         <div className="read left">

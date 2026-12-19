@@ -591,3 +591,85 @@ main {
   bottom: 14px;
   color: var(--dim);
 }
+
+.top {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: start;
+}
+
+.top .count {
+  grid-column: 1;
+}
+
+.mapbtn {
+  grid-column: 2;
+  grid-row: 1;
+  color: var(--cyan);
+  background: none;
+  border: 2px solid var(--cyan);
+  padding: 4px 12px;
+}
+
+.scale {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  background: #0e0b1a;
+}
+.scale canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  touch-action: none;
+  cursor: grab;
+}
+
+.scale-ui {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  left: 12px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  pointer-events: none;
+}
+
+.scale-ui button,
+.scale-ui div {
+  pointer-events: auto;
+}
+
+.scale-ui button {
+  color: white;
+  background: #1a0636;
+  border: 2px solid var(--cyan);
+  padding: 4px 12px;
+}
+
+.scale-ui div {
+  display: flex;
+}
+
+.scale-ui .fly {
+  position: fixed;
+  bottom: 40px;
+  left: 50%;
+  translate: -50% 0;
+  color: var(--gold);
+  border-radius: var(--gold);
+}
+
+.scale-tip {
+  position: absolute;
+  bottom: 10px;
+  left: 0;
+  right: 0;
+  margin: 0;
+  text-align: center;
+  font-size: 13px;
+  color: var(--dim);
+  pointer-events: none;
+}
