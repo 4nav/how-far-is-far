@@ -659,7 +659,7 @@ main {
   left: 50%;
   translate: -50% 0;
   color: var(--gold);
-  border-radius: var(--gold);
+  border-color: var(--gold);
 }
 
 .scale-tip {

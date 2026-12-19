@@ -29,11 +29,12 @@ export default function App({ unit, speed, current, visited, onClose }: Props) {
     let W = 0;
     let H = 0;
     const resize = () => {
-      W = Math.ceil(innerWidth / 5);
-      H = Math.ceil(innerHeight / 5);
+      W = Math.ceil(innerWidth / S);
+      H = Math.ceil(innerHeight / S);
 
-      c.width = W;
-      c.height = H;
+      c.width = W * S;
+      c.height = H * S;
+      ctx.setTransform(S, 0, 0, S, 0, 0);
       ctx.imageSmoothingEnabled = false;
     };
 
@@ -42,6 +43,7 @@ export default function App({ unit, speed, current, visited, onClose }: Props) {
     const art = stops.map((s) =>
       Object.assign(new Image(), { src: `/assets/${s.image}` }),
     );
+    const bg = Object.assign(new Image(), { src: "/assets/Back.png" });
     const kph = speed === "Light" ? LIGHT_KPH : speeds[speed];
 
     let cx = stops[current].km;
@@ -77,7 +79,7 @@ export default function App({ unit, speed, current, visited, onClose }: Props) {
 
     const move = (e: PointerEvent) => {
       if (drag === null) return;
-      cx = clamp(cx - ((e.clientX - drag) / S) * 10 ** k, 0, MAX_K);
+      cx = clamp(cx - ((e.clientX - drag) / S) * 10 ** k, 0, MAX_KM);
     };
 
     const up = () => {
@@ -96,7 +98,7 @@ export default function App({ unit, speed, current, visited, onClose }: Props) {
         fly.current = true;
       }
       if (e.key === "-" || e.key === "_") zoom.current(1);
-      if (e.key === "=" || e.key === "+") zoom.current(1);
+      if (e.key === "=" || e.key === "+") zoom.current(-1);
 
       if (e.key === "ArrowLeft") cx = clamp(cx - 40 * 10 ** k, 0, MAX_KM);
       if (e.key === "ArrowRight") cx = clamp(cx + 40 * 10 ** k, 0, MAX_KM);
@@ -136,6 +138,11 @@ export default function App({ unit, speed, current, visited, onClose }: Props) {
 
       ctx.fillStyle = "#0e0b1a";
       ctx.fillRect(0, 0, W, H);
+
+      const ox = -Math.round((cx / scale) * 0.1) % 180;
+      for (let x = ox - 180; x < W; x += 180) {
+        for (let y = 0; y < H; y += 120) ctx.drawImage(bg, x, y);
+      }
 
       const step = 10 ** Math.ceil(Math.log10(60 * scale));
       ctx.fillStyle = "#3a1f6e";
@@ -235,7 +242,7 @@ export default function App({ unit, speed, current, visited, onClose }: Props) {
 
       if (flown > 0) {
         text(
-          `flown ${flown.toFixed(1)}s at ${speed}`,
+          `flown ${flown.toFixed(1)}s at the speed of ${speed}`,
           6,
           26,
           "left",
