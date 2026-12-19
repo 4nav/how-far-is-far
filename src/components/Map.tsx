@@ -16,7 +16,7 @@ const MIN_K = 1;
 const MAX_K = 12.5;
 const clamp = (n: number, a: number, b: number) => Math.min(b, Math.max(a, n));
 
-export default function App({ unit, speed, current, visited, onClose }: Props) {
+export default function Map({ unit, speed, current, visited, onClose }: Props) {
   const cv = useRef<HTMLCanvasElement>(null);
   const fly = useRef(false);
   const zoom = useRef<(d: number) => void>(() => {});
@@ -43,13 +43,22 @@ export default function App({ unit, speed, current, visited, onClose }: Props) {
     const art = stops.map((s) =>
       Object.assign(new Image(), { src: `/assets/${s.image}` }),
     );
-    const bg = Object.assign(new Image(), { src: "/assets/Back.png" });
+    const bg = Object.assign(new Image(), { src: "/assets/Back2.png" });
     const kph = speed === "Light" ? LIGHT_KPH : speeds[speed];
 
     let cx = stops[current].km;
     let k = 4;
     let kTarget = 4;
     let flown = 0;
+    let vp = 0;
+    let dragging = false;
+    let lastX = 0;
+    let dragAcc = 0;
+    let push = 0;
+    let ptr = W / 2;
+    let goLeft = false;
+    let goRight = false;
+    let bgx = 0;
 
     zoom.current = (d) => {
       kTarget = clamp(kTarget + d, MIN_K, MAX_K);
@@ -65,29 +74,41 @@ export default function App({ unit, speed, current, visited, onClose }: Props) {
     ) => {
       ctx.font = `${size}px "Pixelify Sans", monospace`;
       ctx.textAlign = align;
-      ctx.fillStyle = "#0e0b1a";
-      ctx.fillText(s, Math.round(x) + 1, Math.round(y) + 1);
       ctx.fillStyle = color;
       ctx.fillText(s, Math.round(x), Math.round(y));
     };
 
-    let drag: number | null = null;
-
     const down = (e: PointerEvent) => {
-      drag = e.clientX;
+      c.setPointerCapture(e.pointerId);
+      dragging = true;
+      lastX = e.clientX;
+      dragAcc = 0;
+      vp = 0;
+      c.style.cursor = "grabbing";
     };
 
     const move = (e: PointerEvent) => {
-      if (drag === null) return;
-      cx = clamp(cx - ((e.clientX - drag) / S) * 10 ** k, 0, MAX_KM);
+      ptr = e.clientX / S;
+      if (!dragging) return;
+
+      dragAcc += e.clientX - lastX;
+      lastX = e.clientX;
     };
 
     const up = () => {
-      drag = null;
+      dragging = false;
+      c.style.cursor = "grab";
     };
 
     const wheel = (e: WheelEvent) => {
-      zoom.current(e.deltaY > 0 ? 0.25 : -0.25);
+      e.preventDefault();
+
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
+        push += e.deltaX / S;
+      } else {
+        const d = clamp(e.deltaY * (e.ctrlKey ? 0.02 : 0.004), -0.5, 0.5);
+        kTarget = clamp(kTarget + d, MIN_K, MAX_K);
+      }
     };
 
     const key = (e: KeyboardEvent) => {
@@ -100,19 +121,28 @@ export default function App({ unit, speed, current, visited, onClose }: Props) {
       if (e.key === "-" || e.key === "_") zoom.current(1);
       if (e.key === "=" || e.key === "+") zoom.current(-1);
 
-      if (e.key === "ArrowLeft") cx = clamp(cx - 40 * 10 ** k, 0, MAX_KM);
-      if (e.key === "ArrowRight") cx = clamp(cx + 40 * 10 ** k, 0, MAX_KM);
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        goLeft = true;
+      }
+      if (e.key === "ArrowRight") {
+        e.preventDefault();
+        goRight = true;
+      }
     };
 
     const keyUp = (e: KeyboardEvent) => {
       if (e.key === " ") fly.current = false;
+      if (e.key === "ArrowLeft") goLeft = false;
+      if (e.key === "ArrowRight") goRight = false;
     };
 
     c.addEventListener("pointerdown", down);
     addEventListener("pointermove", move);
     addEventListener("pointerup", up);
+    addEventListener("pointercancel", up);
 
-    c.addEventListener("wheel", wheel, { passive: true });
+    c.addEventListener("wheel", wheel, { passive: false });
     addEventListener("keydown", key);
     addEventListener("keyup", keyUp);
     addEventListener("resize", resize);
@@ -124,14 +154,45 @@ export default function App({ unit, speed, current, visited, onClose }: Props) {
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
 
+      const before = 10 ** k;
       k += (kTarget - k) * Math.min(1, 10 * dt);
 
       const scale = 10 ** k;
+      cx += (ptr - W / 2) * (before - scale);
+
+      const x0 = cx;
+
+      if (dragging) {
+        const dx = dragAcc / S;
+
+        dragAcc = 0;
+        cx -= dx * scale;
+        vp = vp * 0.6 + (-dx / Math.max(dt, 0.001)) * 0.4;
+      } else {
+        const want = (goRight ? 1 : 0) - (goLeft ? 1 : 0);
+
+        if (want) vp += (want * 240 - vp) * Math.min(1, 8 * dt);
+
+        cx += vp * scale * dt;
+
+        vp *= Math.exp(-4.5 * dt);
+        if (Math.abs(vp) < 1) vp = 0;
+      }
+
+      cx += push * scale;
+      push = 0;
 
       if (fly.current) {
-        cx = clamp(cx + (kph / 3600) * dt, 0, MAX_KM);
+        cx += (kph / 3600) * dt;
         flown += dt;
       }
+
+      if (cx < 0 || cx > MAX_KM) {
+        cx = clamp(cx, 0, MAX_KM);
+        vp = 0;
+      }
+
+      bgx -= ((cx - x0) / scale) * 0.1;
 
       const ry = Math.round(H * 0.62);
       const px = (km: number) => W / 2 + (km - cx) / scale;
@@ -139,7 +200,7 @@ export default function App({ unit, speed, current, visited, onClose }: Props) {
       ctx.fillStyle = "#0e0b1a";
       ctx.fillRect(0, 0, W, H);
 
-      const ox = -Math.round((cx / scale) * 0.1) % 180;
+      const ox = ((bgx % 180) + 180) % 180;
       for (let x = ox - 180; x < W; x += 180) {
         for (let y = 0; y < H; y += 120) ctx.drawImage(bg, x, y);
       }
@@ -264,7 +325,8 @@ export default function App({ unit, speed, current, visited, onClose }: Props) {
       c.removeEventListener("pointerdown", down);
       removeEventListener("pointermove", move);
       removeEventListener("pointerup", up);
-      removeEventListener("wheel", wheel);
+      removeEventListener("pointercancel", up);
+      c.removeEventListener("wheel", wheel);
       removeEventListener("keydown", key);
       removeEventListener("keyup", keyUp);
       removeEventListener("resize", resize);
