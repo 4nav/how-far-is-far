@@ -14,8 +14,10 @@ import { useSaved } from "./hooks";
 import PaleDot from "./components/PaleDot";
 import Map from "./components/Map.tsx";
 import Message from "./components/Message";
+import { missions } from "./data/missions";
+import Missions from "./components/Missions";
 
-type Stat = {
+export type Stat = {
   visits: number;
   hits: number;
   best: number;
@@ -45,18 +47,24 @@ export default function App() {
     "hfif-routes",
     {},
   );
+  const [done, setDone] = useState("");
+  const [board, setBoard] = useState(false);
+  const [active, setActive] = useState<string | null>(null);
+  const [completed, setCompleted] = useSaved<string[]>("hfif-missions", []);
 
   const flying = phase !== "parked";
 
   function go(s: number) {
     setNote("");
     setStep(s);
+    setDone("");
     setPhase("out");
   }
 
   function jump(n: number) {
     if (n === i) return;
     setNote("");
+    setDone("");
     setStep(n > i ? 1 : -1);
     setTarget(n);
     setPhase("out");
@@ -71,7 +79,7 @@ export default function App() {
     const none = {
       visits: 0,
       hits: 0,
-      best: 99,
+      best: -1,
       crashes: 0,
       first: Date.now(),
     };
@@ -84,6 +92,12 @@ export default function App() {
 
     if (ok) {
       const name = stops[dest].name;
+      const m = missions.find((x) => x.to === name);
+      if (active === name && m) {
+        setDone(m.done);
+        setCompleted([...completed, name]);
+        setActive(null);
+      }
 
       if (hits !== undefined) {
         setRoutes({ ...routes, [key]: hits });
@@ -102,7 +116,7 @@ export default function App() {
         setVisited([...visited, name]);
       }
     } else {
-      setRoutes({ ...routes, [key]: 99 });
+      setRoutes({ ...routes, [key]: -1 });
 
       record(stops[dest].name, (s) => ({
         ...s,
@@ -165,11 +179,32 @@ export default function App() {
           >
             Scale
           </button>
+
+          <button
+            className="mapbtn"
+            disabled={flying}
+            onClick={() => setBoard(true)}
+          >
+            Missions
+          </button>
         </div>
       </header>
 
       {msg && <Message current={i} unit={unit} onClose={() => setMsg(false)} />}
 
+      {board && (
+        <Missions
+          visited={visited}
+          completed={completed}
+          active={active}
+          current={i}
+          onAccept={(to) => {
+            setActive(to);
+            setBoard(false);
+          }}
+          onClose={() => setBoard(false)}
+        />
+      )}
       {map && (
         <Map
           unit={unit}
@@ -232,6 +267,12 @@ export default function App() {
       </section>
 
       <section className="info">
+        {active && (
+          <p className="line missions">
+            Mission: {missions.find((m) => m.to === active)?.brief}
+          </p>
+        )}
+        {done && <p className="line mission">{done}</p>}
         <p className={note ? "line warn" : "line"} role="status">
           {note || stop.fact}
         </p>

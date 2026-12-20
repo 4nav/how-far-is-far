@@ -698,6 +698,7 @@ main {
   position: relative;
   height: 4px;
   background: #3a1f6e;
+  max-width: none;
 }
 
 .beam .line i {
@@ -790,4 +791,44 @@ main {
   100% {
     opacity: 0;
   }
+}
+
+.line.mission {
+  color: #ffd84d;
+}
+
+.board {
+  grid-template-rows: auto auto minmax(0, 1fr);
+}
+
+.board list {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+  overflow-y: auto;
+}
+
+.board-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border: 2px solid var(--cyan);
+  background: #1a0636;
+}
+
+.board-list li > div {
+  flex: 1;
+}
+
+.board-list p {
+  margin: 2px 0 0;
+}
+
+.board-list img {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
 }
