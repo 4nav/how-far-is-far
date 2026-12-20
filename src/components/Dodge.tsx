@@ -366,16 +366,6 @@ export default function Dodge({
         ctx.fillRect(8 + k * 12, 18, 10, 5);
       }
 
-      const banner = hazard && BANNER[hazard];
-      if (banner && t < 2.5) {
-        ctx.globalAlpha = Math.min(1, (2.5 - t) / 0.8);
-        ctx.font = '8px "Pixelify Sans", monospace';
-        ctx.textAlign = "center";
-        ctx.fillStyle = "#ffd84d";
-        ctx.fillText(banner, W / 2, 34);
-        ctx.globalAlpha = 1;
-      }
-
       raf = requestAnimationFrame(frame);
     };
 
@@ -396,6 +386,12 @@ export default function Dodge({
         ref={cv}
         aria-label="Asteroid field: move the ship up and down with the arrow keys or by dragging"
       />
+      {hazard && (
+        <p className="banner" key={hazard}>
+          {BANNER[hazard]}
+        </p>
+      )}
+
       {canSkip && (
         <button className="skip" onClick={() => onDone(true)}>
           Autopilot (been here)

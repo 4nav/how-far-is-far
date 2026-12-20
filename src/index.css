@@ -694,7 +694,7 @@ main {
   height: 128px;
 }
 
-.beam line {
+.beam .line {
   position: relative;
   height: 4px;
   background: #3a1f6e;
@@ -766,5 +766,28 @@ main {
   .beam img {
     width: 64px;
     height: 64px;
+  }
+}
+
+.game .banner {
+  position: absolute;
+  top: 12%;
+  left: 0;
+  right: 0;
+  margin: 0;
+  text-align: center;
+  font-size: clamp(18px, 3vw, 30px);
+  color: var(--gold);
+  pointer-events: none;
+  animation: banner-out 3s steps(6) forwards;
+}
+
+@keyframes banner-out {
+  0%,
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
   }
 }

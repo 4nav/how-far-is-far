@@ -21,6 +21,7 @@ type Stat = {
   best: number;
   crashes: number;
   first: number;
+  skips?: number;
 };
 
 export default function App() {
@@ -40,6 +41,10 @@ export default function App() {
   const [msg, setMsg] = useState(false);
   const dest = target ?? (i + step + stops.length) % stops.length;
   const [stats, setStats] = useSaved<Record<string, Stat>>("hfif-stats", {});
+  const [routes, setRoutes] = useSaved<Record<string, number>>(
+    "hfif-routes",
+    {},
+  );
 
   const flying = phase !== "parked";
 
@@ -71,23 +76,34 @@ export default function App() {
       first: Date.now(),
     };
 
-    setStats({ ...stats, [name]: change(stats[name]) ?? none });
+    setStats({ ...stats, [name]: change(stats[name] ?? none) });
   }
 
   function arrive(ok: boolean, hits?: number) {
+    const key = [stop.name, stops[dest].name].sort().join("|");
+
     if (ok) {
       const name = stops[dest].name;
+
+      if (hits !== undefined) {
+        setRoutes({ ...routes, [key]: hits });
+      }
 
       record(name, (s) => ({
         ...s,
         visits: s.visits + 1,
+        skips: (s.skips ?? 0) + (hits === undefined ? 1 : 0),
         hits: s.hits + (hits ?? 0),
         best: hits === undefined ? s.best : Math.min(s.best, hits),
       }));
 
       setI(dest);
-      if (!visited.includes(name)) setVisited([...visited, name]);
+      if (!visited.includes(name)) {
+        setVisited([...visited, name]);
+      }
     } else {
+      setRoutes({ ...routes, [key]: 99 });
+
       record(stops[dest].name, (s) => ({
         ...s,
         crashes: s.crashes + 1,
@@ -95,6 +111,7 @@ export default function App() {
 
       setNote(`Hull breached. Towed back to ${stop.name}`);
     }
+
     setTarget(null);
     setPhase("in");
   }
@@ -189,7 +206,9 @@ export default function App() {
           ) : phase === "game" ? (
             <Dodge
               km={Math.abs(stops[dest].km - stop.km)}
-              canSkip={visited.includes(stops[dest].name)}
+              canSkip={
+                routes[[stop.name, stops[dest].name].sort().join("|")] === 0
+              }
               image={stops[dest].image}
               hue={stops[dest].hue}
               density={stops[dest].density}
