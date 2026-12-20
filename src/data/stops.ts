@@ -7,6 +7,7 @@ export type Stop = {
   fact: string;
   source?: string;
   density?: number;
+  hazard?: Hazard;
 };
 
 export const stops: Stop[] = [
@@ -30,6 +31,7 @@ export const stops: Stop[] = [
     km: 150_000_000,
     light: "8 min 20s",
     fact: "Chick Magnet.",
+    hazard: "flares",
   },
   {
     name: "Mars",
@@ -45,6 +47,7 @@ export const stops: Stop[] = [
     km: 404_000_000,
     light: "about 22 min",
     fact: "It's mostly empty space: Han Solo lied.",
+    hazard: "belt",
   },
   {
     name: "Jupiter",
@@ -67,6 +70,7 @@ export const stops: Stop[] = [
     km: 4_500_000_000,
     light: "about 4 h 10 min",
     fact: "One year lasts about 165 of ours.",
+    hazard: "void",
   },
   {
     name: "Voyager 1",
@@ -74,6 +78,7 @@ export const stops: Stop[] = [
     km: 25_900_000_000,
     light: "just over a day",
     fact: "Carries a golden record, in case aliens own a player.",
+    hazard: "void",
   },
   {
     name: "Proxima Centauri",
@@ -82,5 +87,8 @@ export const stops: Stop[] = [
     km: 40_150_000_000_000,
     light: "4.24 years",
     fact: "If you left walking now, you'd be extremely late.",
+    hazard: "void",
   },
 ];
+
+export type Hazard = "flares" | "belt" | "void";

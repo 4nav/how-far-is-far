@@ -59,6 +59,8 @@ export default function Map({ unit, speed, current, visited, onClose }: Props) {
     let goLeft = false;
     let goRight = false;
     let bgx = 0;
+    let edgeLeft: (typeof stops)[number] | undefined;
+    let edgeRight: (typeof stops)[number] | undefined;
 
     zoom.current = (d) => {
       kTarget = clamp(kTarget + d, MIN_K, MAX_K);
@@ -88,11 +90,43 @@ export default function Map({ unit, speed, current, visited, onClose }: Props) {
     };
 
     const move = (e: PointerEvent) => {
-      ptr = e.clientX / S;
-      if (!dragging) return;
+      const rect = c.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / S;
+      const y = (e.clientY - rect.top) / S;
+      ptr = x;
+
+      if (!dragging) {
+        const labelY = Math.round(H * 0.62) - 80;
+        const overLabel =
+          Math.abs(y - labelY) <= 12 &&
+          ((x < W / 3 && edgeLeft) || (x > (W * 2) / 3 && edgeRight));
+
+        c.style.cursor = overLabel ? "pointer" : "grab";
+        return;
+      }
 
       dragAcc += e.clientX - lastX;
       lastX = e.clientX;
+    };
+
+    const edgeClick = (e: MouseEvent) => {
+      const rect = c.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / S;
+      const y = (e.clientY - rect.top) / S;
+      const labelY = Math.round(H * 0.62) - 80;
+
+      if (Math.abs(y - labelY) > 12) return;
+
+      const target =
+        x < W / 3 ? edgeLeft : x > (W * 2) / 3 ? edgeRight : undefined;
+
+      if (!target) return;
+
+      cx = target.km;
+      vp = 0;
+      push = 0;
+      goLeft = false;
+      goRight = false;
     };
 
     const up = () => {
@@ -146,6 +180,8 @@ export default function Map({ unit, speed, current, visited, onClose }: Props) {
     addEventListener("keydown", key);
     addEventListener("keyup", keyUp);
     addEventListener("resize", resize);
+
+    c.addEventListener("click", edgeClick);
 
     let last = performance.now();
     let raf = 0;
@@ -276,6 +312,8 @@ export default function Map({ unit, speed, current, visited, onClose }: Props) {
 
       const left = stops.filter((s) => px(s.km) < -40).pop();
       const right = stops.find((s) => px(s.km) > W + 40);
+      edgeLeft = left;
+      edgeRight = right;
 
       if (left) {
         text(
@@ -330,6 +368,7 @@ export default function Map({ unit, speed, current, visited, onClose }: Props) {
       removeEventListener("keydown", key);
       removeEventListener("keyup", keyUp);
       removeEventListener("resize", resize);
+      c.removeEventListener("click", edgeClick);
     };
   }, []);
 

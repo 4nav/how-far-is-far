@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { pace, type Speed } from "../data/travel";
+import type { Hazard } from "../data/stops";
 
 type Rock = { x: number; y: number; big: boolean; ph: number };
 type Props = {
@@ -9,8 +10,10 @@ type Props = {
   hue?: number;
   density?: number;
   speed: Speed;
-  onDone: (ok: boolean) => void;
+  onDone: (ok: boolean, hits?: number) => void;
+  hazard?: Hazard;
 };
+
 type Spark = {
   x: number;
   y: number;
@@ -25,6 +28,11 @@ const FIRE = ["#fff3a0", "#ffd84d", "#ff8c42", "#d9372a", "#4a1f3a"];
 const load = (src: string) => Object.assign(new Image(), { src });
 const ok = (i: HTMLImageElement) => i.complete && i.naturalWidth > 0;
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
+const BANNER = {
+  flares: "SOLAR FLARES AHEAD",
+  belt: "ASTEROID BELT: HOLD ON",
+  void: "THE VOID: SIGNAL WEAK",
+};
 
 export default function Dodge({
   km,
@@ -32,6 +40,7 @@ export default function Dodge({
   image,
   hue = 0,
   density = 1,
+  hazard,
   speed,
   onDone,
 }: Props) {
@@ -62,10 +71,11 @@ export default function Dodge({
 
     const far = Math.log10(Math.max(km, 10));
     const duration = (150 + 15 * far) * 0.04 * pc.time;
+    const rate = hazard === "flares" ? 0.5 : hazard === "void" ? 0.2 : density;
     const gap =
       (Math.max(8, Math.round(24 - far * 1.2)) * 0.04) /
       Math.sqrt(pc.rocks) /
-      density;
+      rate;
     const stars = Array.from({ length: 90 }, (_, n) => ({
       x: rand(0, W),
       y: rand(0, H),
@@ -86,6 +96,8 @@ export default function Dodge({
     let over = false;
     let rocks: Rock[] = [];
     let sparks: Spark[] = [];
+    let flareIn = 2;
+    let flares: { y: number; age: number }[] = [];
 
     const burst = (x: number, y: number, n: number) => {
       for (let k = 0; k < n; k++) {
@@ -104,10 +116,23 @@ export default function Dodge({
       }
     };
 
+    const hurt = (x: number, y: number) => {
+      hull--;
+      burst(x, y, 26);
+      shake = 0.35;
+      flash = 0.5;
+      inv = 1.2;
+
+      if (hull <= 0) {
+        dead = 0.9;
+        burst(sx(), py, 70);
+      }
+    };
+
     const finish = (win: boolean) => {
       if (over) return;
       over = true;
-      onDone(win);
+      onDone(win, 3 - Math.max(hull, 0));
     };
 
     const key = (e: KeyboardEvent) => {
@@ -157,6 +182,15 @@ export default function Dodge({
           spawn += gap;
         }
 
+        if (hazard === "flares") {
+          flareIn -= dt;
+
+          if (flareIn <= 0 && t < duration - 1.5) {
+            flares.push({ y: rand(16, H - 16), age: 0 });
+            flareIn += rand(1.8, 2.8);
+          }
+        }
+
         for (let k = 0; k < 2; k++) {
           sparks.push({
             x: sx() - 11,
@@ -175,21 +209,22 @@ export default function Dodge({
         const rr = r.big ? 17 : 9;
 
         if (!dead && inv <= 0 && Math.hypot(r.x - sx(), r.y - py) < rr + 7) {
-          hull--;
-          burst(r.x, r.y, 26);
-          shake = 0.35;
-          flash = 0.5;
-          inv = 1.2;
-
-          if (hull <= 0) {
-            dead = 0.9;
-            burst(sx(), py, 70);
-          }
-
+          hurt(r.x, r.y);
           return false;
         }
 
         return r.x > -30;
+      });
+
+      flares = flares.filter((f) => {
+        f.age += dt;
+        const live = f.age > 0.9 && f.age < 1.3;
+
+        if (live && !dead && inv <= 0 && Math.abs(f.y - py) < 16) {
+          hurt(sx(), py);
+        }
+
+        return f.age < 1.3;
       });
 
       sparks = sparks.filter((p) => {
@@ -219,7 +254,7 @@ export default function Dodge({
         );
       }
 
-      if (ok(bg)) {
+      if (ok(bg) && hazard !== "void") {
         for (let x = -Math.round(bgx); x < W; x += 180) {
           for (let y = 0; y < H; y += 120) {
             ctx.drawImage(bg, x, y);
@@ -244,6 +279,27 @@ export default function Dodge({
         ctx.filter = hue ? `hue-rotate(${hue}deg)` : "none";
         ctx.drawImage(planet, x, Math.round(H / 2 - h / 2), w, h);
         ctx.filter = "none";
+      }
+
+      for (const f of flares) {
+        const y = Math.round(f.y);
+
+        if (f.age < 0.9) {
+          if (Math.floor(f.age * (8 + f.age * 10)) % 2 === 0) {
+            ctx.fillStyle = "rgba(255, 140, 66, 0.6)";
+            for (let x = 0; x < W; x += 10) ctx.fillRect(x, y, 6, 1);
+          }
+          ctx.fillStyle = "#ff8c42";
+          ctx.fillRect(4, y - 3, 2, 5);
+          ctx.fillRect(4, y + 4, 2, 2);
+        } else {
+          ctx.fillStyle = "#ff8c42";
+          ctx.fillRect(0, y - 9, W, 18);
+          ctx.fillStyle = "#ffd84d";
+          ctx.fillRect(0, y - 6, W, 12);
+          ctx.fillStyle = "#fff3a0";
+          ctx.fillRect(0, y - 3, W, 6);
+        }
       }
 
       if (ok(rock)) {
@@ -308,6 +364,16 @@ export default function Dodge({
       for (let k = 0; k < 3; k++) {
         ctx.fillStyle = k < hull ? "#ff8c42" : "#3a1f6e";
         ctx.fillRect(8 + k * 12, 18, 10, 5);
+      }
+
+      const banner = hazard && BANNER[hazard];
+      if (banner && t < 2.5) {
+        ctx.globalAlpha = Math.min(1, (2.5 - t) / 0.8);
+        ctx.font = '8px "Pixelify Sans", monospace';
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#ffd84d";
+        ctx.fillText(banner, W / 2, 34);
+        ctx.globalAlpha = 1;
       }
 
       raf = requestAnimationFrame(frame);

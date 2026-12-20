@@ -13,6 +13,15 @@ import Dodge from "./components/Dodge";
 import { useSaved } from "./hooks";
 import PaleDot from "./components/PaleDot";
 import Map from "./components/Map.tsx";
+import Message from "./components/Message";
+
+type Stat = {
+  visits: number;
+  hits: number;
+  best: number;
+  crashes: number;
+  first: number;
+};
 
 export default function App() {
   const [i, setI] = useState(0);
@@ -28,7 +37,9 @@ export default function App() {
   const [note, setNote] = useState("");
   const [pale, setPale] = useSaved("hfif-pale", false);
   const [map, setMap] = useState(false);
+  const [msg, setMsg] = useState(false);
   const dest = target ?? (i + step + stops.length) % stops.length;
+  const [stats, setStats] = useSaved<Record<string, Stat>>("hfif-stats", {});
 
   const flying = phase !== "parked";
 
@@ -51,12 +62,37 @@ export default function App() {
     else setPhase("parked");
   }
 
-  function arrive(ok: boolean) {
+  function record(name: string, change: (s: Stat) => Stat) {
+    const none = {
+      visits: 0,
+      hits: 0,
+      best: 99,
+      crashes: 0,
+      first: Date.now(),
+    };
+
+    setStats({ ...stats, [name]: change(stats[name]) ?? none });
+  }
+
+  function arrive(ok: boolean, hits?: number) {
     if (ok) {
       const name = stops[dest].name;
+
+      record(name, (s) => ({
+        ...s,
+        visits: s.visits + 1,
+        hits: s.hits + (hits ?? 0),
+        best: hits === undefined ? s.best : Math.min(s.best, hits),
+      }));
+
       setI(dest);
       if (!visited.includes(name)) setVisited([...visited, name]);
     } else {
+      record(stops[dest].name, (s) => ({
+        ...s,
+        crashes: s.crashes + 1,
+      }));
+
       setNote(`Hull breached. Towed back to ${stop.name}`);
     }
     setTarget(null);
@@ -96,14 +132,26 @@ export default function App() {
         <p className="count">
           {i + 1}/{stops.length} · {visited.length} visited
         </p>
-        <button
-          className="mapbtn"
-          disabled={flying}
-          onClick={() => setMap(true)}
-        >
-          Scale
-        </button>
+        <div className="topbtns">
+          <button
+            className="mapbtn"
+            disabled={flying || stop.km === 0}
+            title={stop.km === 0 ? "You are already on Earth" : undefined}
+            onClick={() => setMsg(true)}
+          >
+            Message
+          </button>
+          <button
+            className="mapbtn"
+            disabled={flying}
+            onClick={() => setMap(true)}
+          >
+            Scale
+          </button>
+        </div>
       </header>
+
+      {msg && <Message current={i} unit={unit} onClose={() => setMsg(false)} />}
 
       {map && (
         <Map
@@ -147,6 +195,7 @@ export default function App() {
               density={stops[dest].density}
               speed={speed}
               onDone={arrive}
+              hazard={stops[dest].hazard ?? stop.hazard}
             />
           ) : (
             <div className={step < 0 ? "lane back" : "lane"}>
