@@ -4,7 +4,6 @@ body {
   image-rendering: pixelated;
   color: white;
   font-family: "Pixelify Sans", monospace;
-  text-shadow: 2px 2px 0 #0e0b1a;
 }
 * {
   box-sizing: border-box;
@@ -831,4 +830,98 @@ main {
   width: 48px;
   height: 48px;
   object-fit: contain;
+}
+
+.fan .card {
+  position: absolute;
+  left: 50%;
+  bottom: 4%;
+  width: 260px;
+  margin-left: -130px;
+  padding: 10px;
+  background: var(--c);
+  border: 6px solid var(--gold);
+  clip-path: polygon(
+    0 8px,
+    4px 8px,
+    4px 4px,
+    8px 4px,
+    8px 0,
+    calc(100% - 8px) 0,
+    calc(100% - 8px) 4px,
+    calc(100% - 4px) 4px,
+    calc(100% - 4px) 8px,
+    100% 8px,
+    100% calc(100% - 8px),
+    calc(100% - 4px) calc(100% - 8px),
+    calc(100% - 4px) calc(100% - 4px),
+    calc(100% - 8px) calc(100% - 4px),
+    calc(100% - 8px) 100%,
+    8px 100%,
+    8px calc(100% - 4px),
+    4px calc(100% - 4px),
+    4px calc(100% - 8px),
+    0 calc(100% - 8px)
+  );
+  transform-origin: 50% 140%;
+  transition:
+    transform 0.5s steps(6),
+    opacity 0.4s steps(4);
+  pointer-events: none;
+}
+
+.card h3 {
+  margin: 0 0 8px;
+  padding: 4px 8px;
+  text-align: center;
+  color: var(--gold);
+  background: #1a0636;
+  border: 4px solid #1a0636;
+}
+
+.card .art {
+  height: 160px;
+  display: grid;
+  place-items: center;
+  border: 4px solid #1a0636;
+  background: color-mix(in srgb, var(--c) 45%, black);
+}
+
+.card .art img {
+  width: 150px;
+  height: 150px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.card dl {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 12px;
+  margin: 8px 0 0;
+  padding: 8px 10px;
+  color: #1a0636;
+  background: #fdf3d0;
+  border: 4px solid #1a0636;
+}
+
+.card dt {
+  text-align: left;
+}
+.card dd {
+  margin: 0;
+  text-align: right;
+}
+.card .dim {
+  color: #1a0636;
+}
+
+.msg.outro {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.msg.outro .fan {
+  position: relative;
+  min-height: 0;
+  cursor: ew-resize;
 }

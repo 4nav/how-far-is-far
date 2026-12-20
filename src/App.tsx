@@ -16,6 +16,7 @@ import Map from "./components/Map.tsx";
 import Message from "./components/Message";
 import { missions } from "./data/missions";
 import Missions from "./components/Missions";
+import Outro from "./components/Outro";
 
 export type Stat = {
   visits: number;
@@ -51,6 +52,7 @@ export default function App() {
   const [board, setBoard] = useState(false);
   const [active, setActive] = useState<string | null>(null);
   const [completed, setCompleted] = useSaved<string[]>("hfif-missions", []);
+  const [outro, setOutro] = useState(true);
 
   const flying = phase !== "parked";
 
@@ -97,6 +99,8 @@ export default function App() {
         setDone(m.done);
         setCompleted([...completed, name]);
         setActive(null);
+        if (completed.length + 1 >= missions.length)
+          setTimeout(() => setOutro(true), 2500);
       }
 
       if (hits !== undefined) {
@@ -108,7 +112,12 @@ export default function App() {
         visits: s.visits + 1,
         skips: (s.skips ?? 0) + (hits === undefined ? 1 : 0),
         hits: s.hits + (hits ?? 0),
-        best: hits === undefined ? s.best : Math.min(s.best, hits),
+        best:
+          hits === undefined
+            ? s.best
+            : s.best < 0
+              ? hits
+              : Math.min(s.best, hits),
       }));
 
       setI(dest);
@@ -140,7 +149,7 @@ export default function App() {
 
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
-      if (flying) return;
+      if (flying || msg || map || board || outro) return;
       if (e.key === "ArrowRight" && i < stops.length - 1) {
         go(1);
       }
@@ -214,6 +223,8 @@ export default function App() {
           onClose={() => setMap(false)}
         />
       )}
+
+      {outro && <Outro stats={stats} onClose={() => setOutro(false)} />}
 
       <section className="stage">
         <div className="read left">
