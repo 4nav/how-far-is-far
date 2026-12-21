@@ -974,4 +974,41 @@ main {
 
 .intro-star {
   position: absolute;
+  top: 14%;
+  right: 10%;
+  width: 12px;
+  height: 12px;
+  background: var(--fire);
+  box-shadow:
+    -12px 0 0 var(--gold),
+    12px 0 0 var(--gold),
+    0 -12px 0 var(--gold),
+    0 12px 0 var(--gold);
+  z-index: -1;
+}
+
+.intro-label {
+  position: absolute;
+  top: calc(14% + 32px);
+  right: 6%;
+  text-align: right;
+  color: var(--dim);
+  z-index: -1;
+}
+
+.intro.leaving .ship {
+  animation:
+    cruise 1.1s ease-in forwards,
+    roll 0.8s steps(8) infinite;
+}
+
+@keyframes cruise {
+  to {
+    left: 90%;
+    bottom: 86%;
+  }
+}
+
+.intro.leaving {
+  animation: intro-out 0.6s steps(6) 1s forwards;
 }
