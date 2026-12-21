@@ -971,19 +971,12 @@ main {
   translate: -50% 50%;
   z-index: -1;
 }
-
 .intro-star {
   position: absolute;
-  top: 14%;
-  right: 10%;
-  width: 12px;
-  height: 12px;
-  background: var(--fire);
-  box-shadow:
-    -12px 0 0 var(--gold),
-    12px 0 0 var(--gold),
-    0 -12px 0 var(--gold),
-    0 12px 0 var(--gold);
+  top: 12%;
+  right: 9%;
+  width: 12;
+  height: 12;
   z-index: -1;
 }
 

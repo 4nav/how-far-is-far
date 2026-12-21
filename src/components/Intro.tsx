@@ -17,7 +17,12 @@ export default function Intro({ returning, onStart }: Props) {
     >
       <img className="intro-earth" src="/assets/Earth.png" alt="" />
       <div className={leaving ? "ship flying" : "ship parked"} />
-      <div className="intro-star" />
+      <img
+        className="intro-star"
+        src="/assets/Sun1.png"
+        alt=""
+        style={{ filter: "hue-rotate(-50deg)" }}
+      />
       <small className="intro-label">
         Proxima Centauri <br /> 4.24 light years
       </small>
