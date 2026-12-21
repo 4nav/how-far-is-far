@@ -975,14 +975,14 @@ main {
   position: absolute;
   top: 12%;
   right: 9%;
-  width: 12;
-  height: 12;
+  width: 80px;
+  height: 80px;
   z-index: -1;
 }
 
 .intro-label {
   position: absolute;
-  top: calc(14% + 32px);
+  top: calc(12% + 92px);
   right: 6%;
   text-align: right;
   color: var(--dim);
