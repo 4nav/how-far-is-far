@@ -1,32 +1,40 @@
-# React + TypeScript + Vite
+# How far is far?
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A pixel-art space trip from Earth to Proxima Centauri that shows you the universe, and puts into perspective how small we are as humans.
 
-Currently, two official plugins are available:
+**[Play it here](https://how-far-is-far-one.vercel.app)**
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Quick start
 
-## React Compiler
+Open the link above.
+Arrow keys or the Prev/Next buttons fly the ship to the next stop. Click any planet in the bar at the bottom to jump straight there.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Features
 
-## Expanding the Oxlint configuration
+- Ten stops from Earth to Proxima Centauri. Each flight is a short asteroid-dodging minigame, and if you've flown a route clean, it can be skipped on autopilot the next time.
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
+- Travel time to every stop at light speed, Voyager 1's speed, a passenger jet, or walking. Walking to Proxima takes about 916 million years.
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+- Distances in km, Smoots, Earth diameters, or Harvard Bridge lengths.
+
+- A message screen: send a note to any stop and watch it cross space, with a time scale from real time up to one second per year.
+
+- A scale map you can pan and zoom, so you can see how little room the planets take up next to the stars.
+
+- A mission board that unlocks once you've visited every stop. Finish all the deliveries and you get a card for each planet with your stats.
+
+- Progress and stats are saved in your browser.
+
+## Run it locally
+
+Needs Node 22 (built and tested with 22.23). No environment variables.
+
+```bash
+git clone https://github.com/4nav/how-far-is-far
+cd how-far-is-far
+npm install && npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Then open http://localhost:5173. `npm run build` makes a production build in `dist/`.
+
+Built for Hackclub terra W9
