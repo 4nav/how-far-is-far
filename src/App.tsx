@@ -17,6 +17,7 @@ import Message from "./components/Message";
 import { missions } from "./data/missions";
 import Missions from "./components/Missions";
 import Outro from "./components/Outro";
+import Intro from "./components/Intro";
 
 export type Stat = {
   visits: number;
@@ -52,7 +53,8 @@ export default function App() {
   const [board, setBoard] = useState(false);
   const [active, setActive] = useState<string | null>(null);
   const [completed, setCompleted] = useSaved<string[]>("hfif-missions", []);
-  const [outro, setOutro] = useState(true);
+  const [outro, setOutro] = useState(false);
+  const [intro, setIntro] = useState(true);
 
   const flying = phase !== "parked";
 
@@ -149,7 +151,7 @@ export default function App() {
 
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
-      if (flying || msg || map || board || outro) return;
+      if (flying || msg || map || board || outro || intro) return;
       if (e.key === "ArrowRight" && i < stops.length - 1) {
         go(1);
       }
@@ -225,6 +227,9 @@ export default function App() {
       )}
 
       {outro && <Outro stats={stats} onClose={() => setOutro(false)} />}
+      {intro && (
+        <Intro returning={visited.length > 1} onStart={() => setIntro(false)} />
+      )}
 
       <section className="stage">
         <div className="read left">

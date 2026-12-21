@@ -925,3 +925,53 @@ main {
   min-height: 0;
   cursor: ew-resize;
 }
+
+.intro > .mapbtn {
+  position: static;
+  grid-column: auto;
+  grid-row: auto;
+  padding: 12px;
+  font-size: 1.25 rem;
+  margin-top: 12px;
+}
+
+@keyframes intro-out {
+  to {
+    opacity: 0;
+  }
+}
+
+.intro {
+  z-index: 60;
+  grid-template-rows: none;
+  place-content: center;
+  justify-items: center;
+  gap: 16px;
+  padding-top: 14vh;
+  text-align: center;
+}
+.intro h2 {
+  font-size: clamp(44px, 9vw, 112px);
+  line-height: 1;
+}
+
+.intro-earth {
+  position: absolute;
+  left: -20vmin;
+  bottom: -30vmin;
+  width: 80vmin;
+  height: 80vmin;
+  z-index: -1;
+}
+
+.intro .ship {
+  position: absolute;
+  left: 20vmin;
+  bottom: calc(50vmin + 70px);
+  translate: -50% 50%;
+  z-index: -1;
+}
+
+.intro-star {
+  position: absolute;
+}

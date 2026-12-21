@@ -93,7 +93,7 @@ export default function Outro({ stats, onClose }: Props) {
                   <dd>{st.visits}</dd>
                   <dt>Best run</dt>
                   <dd>
-                    {st.best === 99
+                    {st.best < 0 || st.best >= 99
                       ? "none yet"
                       : st.best === 0
                         ? "clean"
